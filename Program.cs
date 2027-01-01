@@ -32,6 +32,18 @@ class Program
         int[] nominaly = { 100, 50, 20, 10, 5, 2, 1 };
         double kwota = WczytajKwote();
         RozmienZloto(kwota, nominaly);
+
+        Console.WriteLine();
+        Console.Write("Podaj inskrypcję: ");
+        string oryginal = Console.ReadLine() ?? "";
+        string tekst = NormalizujNapis(oryginal);
+        string odwrocony = OdwrocNapis(tekst);
+        bool palindrom = CzyPalindrom(tekst, 0, tekst.Length - 1);
+
+        Console.WriteLine("Napis oryginalny: " + oryginal);
+        Console.WriteLine("Napis znormalizowany: " + tekst);
+        Console.WriteLine("Napis odwrócony: " + odwrocony);
+        Console.WriteLine("Czy jest palindromem: " + (palindrom ? "TAK" : "NIE"));
     }
 
     static int WczytajMinimum()
@@ -90,5 +102,32 @@ class Program
         }
 
         RozmienZloto(kwota % nominal, nominaly[1..]);
+    }
+
+    static string NormalizujNapis(string tekst)
+    {
+        char[] znaki = tekst.Where(c => char.IsLetterOrDigit(c))
+                            .Select(c => char.ToLowerInvariant(c))
+                            .ToArray();
+        return new string(znaki);
+    }
+
+    static string OdwrocNapis(string tekst)
+    {
+        if (tekst.Length <= 1)
+            return tekst;
+
+        return OdwrocNapis(tekst[1..]) + tekst[0];
+    }
+
+    static bool CzyPalindrom(string tekst, int lewy, int prawy)
+    {
+        if (lewy >= prawy)
+            return true;
+
+        if (tekst[lewy] != tekst[prawy])
+            return false;
+
+        return CzyPalindrom(tekst, lewy + 1, prawy - 1);
     }
 }
