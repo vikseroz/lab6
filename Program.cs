@@ -27,6 +27,11 @@ class Program
 
         Console.WriteLine("Liczba przedmiotów: " + przedmioty.Count());
         Console.WriteLine("Łączna wartość: " + przedmioty.Sum());
+
+        Console.WriteLine();
+        int[] nominaly = { 100, 50, 20, 10, 5, 2, 1 };
+        double kwota = WczytajKwote();
+        RozmienZloto(kwota, nominaly);
     }
 
     static int WczytajMinimum()
@@ -45,5 +50,45 @@ class Program
         return dane.Where(x => x >= minimalnaWartosc)
                    .OrderByDescending(x => x)
                    .ToArray();
+    }
+
+    static double WczytajKwote()
+    {
+        double kwota;
+        Console.Write("Podaj ilość złota: ");
+        string tekst = Console.ReadLine() ?? "";
+        while (!double.TryParse(tekst.Replace('.', ','), out kwota) ||
+               !double.IsFinite(kwota) || kwota <= 0)
+        {
+            Console.Write("Podaj dodatnią ilość złota: ");
+            tekst = Console.ReadLine() ?? "";
+        }
+        return kwota;
+    }
+
+    static void RozmienZloto(double kwota, int[] nominaly)
+    {
+        if (kwota == 0 || nominaly.Length == 0)
+        {
+            Console.WriteLine($"Reszta: {kwota:F2}");
+            return;
+        }
+
+        int nominal = nominaly[0];
+        double liczbaMonet = Math.Floor(kwota / nominal);
+
+        if (liczbaMonet > 0)
+        {
+            string nazwa = "monet";
+            if (liczbaMonet == 1)
+                nazwa = "moneta";
+            else if (liczbaMonet % 10 >= 2 && liczbaMonet % 10 <= 4 &&
+                     (liczbaMonet % 100 < 12 || liczbaMonet % 100 > 14))
+                nazwa = "monety";
+
+            Console.WriteLine($"Nominał {nominal}: {liczbaMonet:F0} {nazwa}");
+        }
+
+        RozmienZloto(kwota % nominal, nominaly[1..]);
     }
 }
